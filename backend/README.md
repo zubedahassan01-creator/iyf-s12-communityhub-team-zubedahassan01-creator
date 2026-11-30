@@ -9,7 +9,7 @@ Express API backed by MongoDB Atlas and Mongoose. User passwords are hashed with
 3. Copy `.env.example` to `.env`, then set `MONGODB_URI` and a random `JWT_SECRET` with at least 32 characters. Keep `.env` out of Git.
 4. Run `npm run dev` for development or `npm start` to start the API.
 
-Set `ADMIN_EMAIL` to an email address before registering that account if you want it to receive the admin role. The role is never accepted from a registration request. The development-only `GET /api/test/db` route performs a disposable database write, read, and delete; it is disabled when `NODE_ENV=production`.
+Public registration always creates a member account; to grant admin access, change that user's `role` to `admin` through a trusted MongoDB admin session. The API has no public role-change route. The development-only `GET /api/test/db` route performs a disposable database write, read, and delete; it is disabled when `NODE_ENV=production`.
 
 ## Routes
 
