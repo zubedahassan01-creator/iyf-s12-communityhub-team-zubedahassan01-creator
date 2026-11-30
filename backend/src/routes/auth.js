@@ -40,13 +40,8 @@ router.post('/register', async (req, res, next) => {
       return res.status(400).json({ error: 'Email is already registered' });
     }
 
-    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-    const user = await User.create({
-      displayName,
-      email,
-      password,
-      role: adminEmail && email === adminEmail ? 'admin' : 'member'
-    });
+    // Public registration always creates a member. Promote admins through a trusted database action.
+    const user = await User.create({ displayName, email, password });
     return res.status(201).json({ user: publicUser(user), token: makeToken(user) });
   } catch (error) {
     if (error.code === 11000) {
