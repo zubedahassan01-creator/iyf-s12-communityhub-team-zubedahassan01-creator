@@ -26,11 +26,12 @@ Public registration always creates a member account; to grant admin access, chan
 | DELETE | `/api/posts/:id` | Owner or admin | Delete a post and its comments |
 | GET | `/api/posts/:id/comments` | Public | List comments |
 | POST | `/api/posts/:id/comments` | Bearer token | Add a comment |
+| DELETE | `/api/posts/:id/comments/:commentId` | Comment author, post author, or admin | Delete a comment |
 | GET | `/api/users/me` | Bearer token | Read own profile |
 | PUT | `/api/users/me` | Bearer token | Update own display name or email |
 | GET | `/api/users/:id/posts` | Public | List a user's posts |
 
-Send protected requests with `Authorization: Bearer <token>`. Missing or invalid tokens return 401; attempts to change another member's post return 403.
+Comments are stored as MongoDB documents with a reference to their post and author. Empty comments are rejected; comments are listed oldest first. Send protected requests with `Authorization: Bearer <token>`. Missing or invalid tokens return 401, and unauthorized comment deletion returns 403.
 
 ## SQL exercise — Task 21.5
 
