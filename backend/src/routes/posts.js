@@ -85,6 +85,33 @@ router.post('/:id/comments', requireAuth, async (req, res, next) => {
   }
 });
 
+router.delete('/:id/comments/:commentId', requireAuth, async (req, res, next) => {
+  const { id, commentId } = req.params;
+  if (!validId(id) || !validId(commentId)) {
+    return res.status(400).json({ error: 'Invalid post or comment ID' });
+  }
+
+  try {
+    const post = await Post.findById(id).select('_id author');
+    if (!post) return res.status(404).json({ error: 'Post not found' });
+
+    const comment = await Comment.findOne({ _id: commentId, post: id }).select('_id author');
+    if (!comment) return res.status(404).json({ error: 'Comment not found' });
+
+    const isCommentAuthor = comment.author.toString() === req.user._id.toString();
+    const isPostAuthor = post.author.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === 'admin';
+    if (!isCommentAuthor && !isPostAuthor && !isAdmin) {
+      return res.status(403).json({ error: 'You can delete only your own comments' });
+    }
+
+    await comment.deleteOne();
+    return res.status(204).end();
+  } catch (error) {
+    return next(error);
+  }
+});
+
 router.get('/:id', async (req, res, next) => {
   if (!validId(req.params.id)) return res.status(400).json({ error: 'Invalid post ID' });
   try {
